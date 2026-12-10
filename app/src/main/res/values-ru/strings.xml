@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Птичья Викторина</string>
+    <string name="main_title">Птичья Викторина</string>
+    <string name="main_subtitle">Изучай птиц и проверяй свои знания!</string>
+    <string name="btn_start_quiz">Начать викторину</string>
+    <string name="btn_bird_catalog">Справочник птиц</string>
+    <string name="menu_about">О приложении</string>
+    <string name="menu_language">Сменить язык</string>
+    <string name="toast_start_quiz">Запуск викторины...</string>
+    <string name="toast_open_catalog">Открытие справочника птиц</string>
+    <string name="about_title">О приложении</string>
+    <string name="about_text">Приложение для изучения птиц: викторина и справочник.</string>
+    <string name="language_ru">Русский</string>
+    <string name="language_en">English</string>
+    <string name="bird_image_description">Изображение птицы</string>
+    <string name="catalog_title">Справочник птиц</string>
+    <string name="catalog_back">Назад</string>
+</resources>
