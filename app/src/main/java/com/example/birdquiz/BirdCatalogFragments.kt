@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,11 +31,14 @@ import androidx.media3.exoplayer.ExoPlayer
 
 @Composable
 fun BirdListFragment(
-    birds: List<Bird>,
-    onBirdSelected: (Bird) -> Unit,
-    onFavoriteToggle: (Bird) -> Unit,
+    birds: List<LocalizedBird>,
+    onBirdSelected: (LocalizedBird) -> Unit,
+    onFavoriteToggle: (LocalizedBird) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val addToFavText = stringResource(R.string.add_to_favorites)
+    val removeFromFavText = stringResource(R.string.remove_from_favorites)
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -42,9 +46,7 @@ fun BirdListFragment(
     ) {
         items(birds) { bird ->
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onBirdSelected(bird) },
+                modifier = Modifier.fillMaxWidth().clickable { onBirdSelected(bird) },
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -52,18 +54,15 @@ fun BirdListFragment(
                 )
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(text = bird.name, fontSize = 18.sp)
-
                     IconButton(onClick = { onFavoriteToggle(bird) }) {
                         Icon(
                             imageVector = if (bird.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                            contentDescription = "В избранное",
+                            contentDescription = if (bird.isFavorite) removeFromFavText else addToFavText,
                             tint = if (bird.isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -75,7 +74,7 @@ fun BirdListFragment(
 
 @Composable
 fun BirdDetailFragment(
-    bird: Bird?,
+    bird: LocalizedBird?,
     notes: List<NoteEntity>,
     onAddNote: (String) -> Unit,
     onUpdateNote: (NoteEntity) -> Unit,
@@ -90,30 +89,37 @@ fun BirdDetailFragment(
     var currentEditingNote by remember { mutableStateOf<NoteEntity?>(null) }
     var inputText by remember { mutableStateOf("") }
 
+    val selectBirdText = stringResource(R.string.select_bird)
+    val myNotesText = stringResource(R.string.my_notes)
+    val addNoteText = stringResource(R.string.add_note)
+    val newNoteText = stringResource(R.string.new_note)
+    val editNoteText = stringResource(R.string.edit_note)
+    val noteHintText = stringResource(R.string.note_text_hint)
+    val saveText = stringResource(R.string.save)
+    val cancelText = stringResource(R.string.cancel)
+    val findAndListenText = stringResource(R.string.find_and_listen)
+    val listenBirdText = stringResource(R.string.listen_bird)
+    val editText = stringResource(R.string.edit)
+    val deleteText = stringResource(R.string.delete)
+
     if (bird == null) {
         Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("Выберите птицу из списка", fontSize = 18.sp)
+            Text(selectBirdText, fontSize = 18.sp)
         }
     } else {
         Column(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
+            modifier = modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(
                 painter = painterResource(id = bird.imageResId),
                 contentDescription = bird.name,
-                modifier = Modifier
-                    .size(200.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                modifier = Modifier.size(200.dp).clip(RoundedCornerShape(16.dp))
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(text = bird.name, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(8.dp))
             Text(text = bird.description, fontSize = 16.sp)
-
             Spacer(modifier = Modifier.height(16.dp))
 
             if (audioError != null) {
@@ -128,36 +134,22 @@ fun BirdDetailFragment(
                         prepare()
                     }
                 }
-
-                DisposableEffect(exoPlayer) {
-                    onDispose { exoPlayer.release() }
-                }
-
+                DisposableEffect(exoPlayer) { onDispose { exoPlayer.release() } }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = {
-                        if (exoPlayer.isPlaying) exoPlayer.pause() else exoPlayer.play()
-                    }) {
+                    IconButton(onClick = { if (exoPlayer.isPlaying) exoPlayer.pause() else exoPlayer.play() }) {
                         Icon(
                             imageVector = if (exoPlayer.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = "Play/Pause",
-                            modifier = Modifier.size(32.dp)
+                            contentDescription = listenBirdText, modifier = Modifier.size(32.dp)
                         )
                     }
-                    Text("Прослушать пение", fontSize = 16.sp)
+                    Text(listenBirdText, fontSize = 16.sp)
                 }
             } else {
-                Button(
-                    onClick = { onFindAudio(bird.englishName) },
-                    enabled = !isLoadingAudio
-                ) {
+                Button(onClick = { onFindAudio(bird.englishName) }, enabled = !isLoadingAudio) {
                     if (isLoadingAudio) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                     } else {
-                        Text("Найти и прослушать")
+                        Text(findAndListenText)
                     }
                 }
             }
@@ -169,48 +161,31 @@ fun BirdDetailFragment(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Мои заметки", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Button(onClick = {
-                    currentEditingNote = null
-                    inputText = ""
-                    showDialog = true
-                }) {
-                    Text("Добавить")
+                Text(myNotesText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Button(onClick = { currentEditingNote = null; inputText = ""; showDialog = true }) {
+                    Text(addNoteText)
                 }
             }
 
             notes.forEach { note ->
                 Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 ) {
                     Row(
-                        modifier = Modifier
-                            .padding(8.dp)
-                            .fillMaxWidth(),
+                        modifier = Modifier.padding(8.dp).fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(note.text, modifier = Modifier.weight(1f))
-
-                        IconButton(onClick = {
-                            currentEditingNote = note
-                            inputText = note.text
-                            showDialog = true
-                        }) {
-                            Icon(Icons.Outlined.Edit, contentDescription = "Редактировать")
+                        IconButton(onClick = { currentEditingNote = note; inputText = note.text; showDialog = true }) {
+                            Icon(Icons.Outlined.Edit, contentDescription = editText)
                         }
                         IconButton(onClick = { onDeleteNote(note) }) {
-                            Icon(
-                                Icons.Outlined.Delete,
-                                contentDescription = "Удалить",
-                                tint = MaterialTheme.colorScheme.error
-                            )
+                            Icon(Icons.Outlined.Delete, contentDescription = deleteText, tint = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
@@ -220,26 +195,18 @@ fun BirdDetailFragment(
         if (showDialog) {
             AlertDialog(
                 onDismissRequest = { showDialog = false },
-                title = { Text(if (currentEditingNote == null) "Новая заметка" else "Редактировать заметку") },
+                title = { Text(if (currentEditingNote == null) newNoteText else editNoteText) },
                 text = {
-                    OutlinedTextField(
-                        value = inputText,
-                        onValueChange = { inputText = it },
-                        label = { Text("Текст заметки") }
-                    )
+                    OutlinedTextField(value = inputText, onValueChange = { inputText = it }, label = { Text(noteHintText) })
                 },
                 confirmButton = {
                     TextButton(onClick = {
-                        if (currentEditingNote == null) {
-                            onAddNote(inputText)
-                        } else {
-                            onUpdateNote(currentEditingNote!!.copy(text = inputText))
-                        }
+                        if (currentEditingNote == null) onAddNote(inputText) else onUpdateNote(currentEditingNote!!.copy(text = inputText))
                         showDialog = false
-                    }) { Text("Сохранить") }
+                    }) { Text(saveText) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showDialog = false }) { Text("Отмена") }
+                    TextButton(onClick = { showDialog = false }) { Text(cancelText) }
                 }
             )
         }

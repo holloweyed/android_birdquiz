@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">Bird Quiz</string>
+
     <string name="main_title">Bird Quiz</string>
     <string name="main_subtitle">Learn birds and test your knowledge!</string>
     <string name="btn_start_quiz">Start Quiz</string>
@@ -10,9 +11,52 @@
     <string name="toast_open_catalog">Opening bird catalog</string>
     <string name="about_title">About</string>
     <string name="about_text">An app for learning birds: quiz and catalog.</string>
-    <string name="language_ru">Русский</string>
+    <string name="language_ru">Russian</string>
     <string name="language_en">English</string>
     <string name="bird_image_description">Bird image</string>
+    <string name="menu">Menu</string>
+
+    <string name="topic_selection_title">Topic Selection</string>
+    <string name="topic_selection_subtitle">Choose a quiz topic:</string>
+    <string name="back">Back</string>
+
+    <string name="quiz_completed">Quiz completed!</string>
+    <string name="your_score">Your score: %1$d out of %2$d</string>
+    <string name="share_result">Share result</string>
+    <string name="back_to_main">Return to main screen</string>
+    <string name="question_progress">Question %1$d/%2$d</string>
+    <string name="correct_answer">Correct!</string>
+    <string name="incorrect_answer">Incorrect!</string>
+    <string name="share_text">I took the \'%1$s\' quiz and scored %2$d out of %3$d points!</string>
+
     <string name="catalog_title">Bird Catalog</string>
-    <string name="catalog_back">Back</string>
+    <string name="tab_all_birds">All Birds</string>
+    <string name="tab_favorites">Favorites</string>
+    <string name="select_bird">Select a bird from the list</string>
+    <string name="find_and_listen">Find and listen</string>
+    <string name="listen_bird">Listen to the song</string>
+    <string name="my_notes">My Notes</string>
+    <string name="add_note">Add</string>
+    <string name="new_note">New note</string>
+    <string name="edit_note">Edit note</string>
+    <string name="note_text_hint">Note text</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="back_to_list">\u003c Back to list</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="error_no_english_name">No English name for search</string>
+    <string name="error_no_recordings">No recordings found</string>
+    <string name="error_network">Network error: %1$s</string>
+    <string name="add_to_favorites">Add to favorites</string>
+    <string name="remove_from_favorites">Remove from favorites</string>
+    <string name="quiz_topic">Topic: %1$s</string>
+    <string name="no_questions">There are no questions for this topic yet.</string>
+    <string name="quiz_topic_placeholder">Quiz</string>
+    <string name="ok">OK</string>
+
+    <string name="menu_theme">Change Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System</string>
 </resources>

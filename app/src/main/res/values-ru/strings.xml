@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">Птичья Викторина</string>
+
     <string name="main_title">Птичья Викторина</string>
     <string name="main_subtitle">Изучай птиц и проверяй свои знания!</string>
     <string name="btn_start_quiz">Начать викторину</string>
@@ -13,6 +14,49 @@
     <string name="language_ru">Русский</string>
     <string name="language_en">English</string>
     <string name="bird_image_description">Изображение птицы</string>
+    <string name="menu">Меню</string>
+
+    <string name="topic_selection_title">Выбор темы</string>
+    <string name="topic_selection_subtitle">Выберите тему викторины:</string>
+    <string name="back">Назад</string>
+
+    <string name="quiz_completed">Викторина завершена!</string>
+    <string name="your_score">Ваш результат: %1$d из %2$d</string>
+    <string name="share_result">Поделиться результатом</string>
+    <string name="back_to_main">Вернуться на главный экран</string>
+    <string name="question_progress">Вопрос %1$d/%2$d</string>
+    <string name="correct_answer">Верно!</string>
+    <string name="incorrect_answer">Неверно!</string>
+    <string name="share_text">Я прошел викторину на тему \'%1$s\' и набрал %2$d из %3$d баллов!</string>
+
     <string name="catalog_title">Справочник птиц</string>
-    <string name="catalog_back">Назад</string>
+    <string name="tab_all_birds">Все птицы</string>
+    <string name="tab_favorites">Избранное</string>
+    <string name="select_bird">Выберите птицу из списка</string>
+    <string name="find_and_listen">Найти и прослушать</string>
+    <string name="listen_bird">Прослушать пение</string>
+    <string name="my_notes">Мои заметки</string>
+    <string name="add_note">Добавить</string>
+    <string name="new_note">Новая заметка</string>
+    <string name="edit_note">Редактировать заметку</string>
+    <string name="note_text_hint">Текст заметки</string>
+    <string name="save">Сохранить</string>
+    <string name="cancel">Отмена</string>
+    <string name="back_to_list">\u003c Назад к списку</string>
+    <string name="edit">Редактировать</string>
+    <string name="delete">Удалить</string>
+    <string name="error_no_english_name">Нет английского названия для поиска</string>
+    <string name="error_no_recordings">Записи не найдены</string>
+    <string name="error_network">Ошибка сети: %1$s</string>
+    <string name="add_to_favorites">В избранное</string>
+    <string name="remove_from_favorites">Удалить из избранного</string>
+    <string name="quiz_topic">Тема: %1$s</string>
+    <string name="no_questions">Для этой темы пока нет вопросов.</string>
+    <string name="quiz_topic_placeholder">Викторина</string>
+    <string name="ok">ОК</string>
+
+    <string name="menu_theme">Сменить тему</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Темная</string>
+    <string name="theme_system">Системная</string>
 </resources>

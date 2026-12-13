@@ -3,18 +3,16 @@ package com.example.birdquiz
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
@@ -27,11 +25,11 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.WindowCompat
 import com.example.birdquiz.ui.theme.BirdquizTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,12 +41,19 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            BirdquizTheme {
+            var themeMode by remember { mutableStateOf(ThemePreferences.getTheme(this)) }
+            val darkTheme = when (themeMode) {
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            }
+
+            BirdquizTheme(darkTheme = darkTheme) {
                 val view = LocalView.current
                 if (!view.isInEditMode) {
                     SideEffect {
                         val window = (view.context as Activity).window
-                        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = true
+                        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
                     }
                 }
 
@@ -56,7 +61,12 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    MainScreen()
+                    MainScreen(
+                        onThemeChange = { newMode ->
+                            themeMode = newMode
+                            ThemePreferences.saveTheme(this, newMode)
+                        }
+                    )
                 }
             }
         }
@@ -65,13 +75,17 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
+fun MainScreen(
+    onThemeChange: (ThemeMode) -> Unit
+) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     var isAnimating by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
     var showLanguageMenu by remember { mutableStateOf(false) }
+    var showThemeMenu by remember { mutableStateOf(false) }
 
     val rotation by animateFloatAsState(
         targetValue = if (isAnimating) 360f else 0f,
@@ -79,25 +93,8 @@ fun MainScreen() {
         label = "birdRotation"
     )
 
-    LaunchedEffect(isAnimating) {
-        if (isAnimating) {
-            delay(1000)
-            isAnimating = false
-        }
-    }
-
-    val selectionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            val topic = result.data?.getStringExtra("TOPIC") ?: "Птицы леса"
-            Toast.makeText(context, "Выбрана тема: $topic", Toast.LENGTH_SHORT).show()
-            val quizIntent = Intent(context, QuizActivity::class.java).apply {
-                putExtra("TOPIC", topic)
-            }
-            context.startActivity(quizIntent)
-        }
-    }
+    val menuText = stringResource(R.string.menu)
+    val okText = stringResource(R.string.ok)
 
     Scaffold(
         topBar = {
@@ -105,12 +102,12 @@ fun MainScreen() {
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     IconButton(onClick = { showMenu = true }) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "Меню")
+                        Icon(Icons.Default.MoreVert, contentDescription = menuText)
                     }
                     DropdownMenu(
                         expanded = showMenu,
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        onDismissRequest = { showMenu = false }
+                        onDismissRequest = { showMenu = false },
+                        modifier = Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
                     ) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.menu_about)) },
@@ -124,6 +121,13 @@ fun MainScreen() {
                             onClick = {
                                 showMenu = false
                                 showLanguageMenu = true
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.menu_theme)) },
+                            onClick = {
+                                showMenu = false
+                                showThemeMenu = true
                             }
                         )
                     }
@@ -151,7 +155,10 @@ fun MainScreen() {
                     MainActionsFragment(
                         onStartQuizClick = {
                             isAnimating = true
-                            selectionLauncher.launch(Intent(context, QuizSelectionActivity::class.java))
+                            scope.launch {
+                                delay(1000)
+                                context.startActivity(Intent(context, QuizSelectionActivity::class.java))
+                            }
                         },
                         onCatalogClick = {
                             context.startActivity(Intent(context, BirdCatalogActivity::class.java))
@@ -170,7 +177,10 @@ fun MainScreen() {
                     MainActionsFragment(
                         onStartQuizClick = {
                             isAnimating = true
-                            selectionLauncher.launch(Intent(context, QuizSelectionActivity::class.java))
+                            scope.launch {
+                                delay(1000)
+                                context.startActivity(Intent(context, QuizSelectionActivity::class.java))
+                            }
                         },
                         onCatalogClick = {
                             context.startActivity(Intent(context, BirdCatalogActivity::class.java))
@@ -186,12 +196,12 @@ fun MainScreen() {
             onDismissRequest = { showAboutDialog = false },
             title = { Text(stringResource(R.string.about_title)) },
             text = { Text(stringResource(R.string.about_text)) },
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
             confirmButton = {
                 TextButton(onClick = { showAboutDialog = false }) {
-                    Text("OK")
+                    Text(okText)
                 }
-            }
+            },
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
     }
 
@@ -215,12 +225,38 @@ fun MainScreen() {
                     }
                 }
             },
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
             confirmButton = {
                 TextButton(onClick = { showLanguageMenu = false }) {
-                    Text("OK")
+                    Text(okText)
                 }
-            }
+            },
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    }
+
+    if (showThemeMenu) {
+        AlertDialog(
+            onDismissRequest = { showThemeMenu = false },
+            title = { Text(stringResource(R.string.menu_theme)) },
+            text = {
+                Column {
+                    TextButton(onClick = { onThemeChange(ThemeMode.LIGHT); showThemeMenu = false }) {
+                        Text(stringResource(R.string.theme_light))
+                    }
+                    TextButton(onClick = { onThemeChange(ThemeMode.DARK); showThemeMenu = false }) {
+                        Text(stringResource(R.string.theme_dark))
+                    }
+                    TextButton(onClick = { onThemeChange(ThemeMode.SYSTEM); showThemeMenu = false }) {
+                        Text(stringResource(R.string.theme_system))
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showThemeMenu = false }) {
+                    Text(okText)
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
     }
 }
@@ -238,6 +274,6 @@ fun setAppLanguage(context: Context, languageCode: String) {
 @Composable
 fun MainScreenPreview() {
     BirdquizTheme {
-        MainScreen()
+        MainScreen(onThemeChange = {})
     }
 }
