@@ -121,6 +121,12 @@ fun BirdDetailFragment(
             Spacer(modifier = Modifier.height(8.dp))
             Text(text = bird.description, fontSize = 16.sp)
             Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.shake_hint),
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(16.dp))
 
             if (audioError != null) {
                 Text(text = audioError, color = MaterialTheme.colorScheme.error)

@@ -4,12 +4,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -23,14 +23,7 @@ class BirdCatalogActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val themeMode = ThemePreferences.getTheme(this)
-            val darkTheme = when (themeMode) {
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
-            }
-
-            BirdquizTheme(darkTheme = darkTheme) {
+            BirdquizTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     BirdCatalogScreen()
                 }
@@ -50,8 +43,8 @@ fun BirdCatalogScreen() {
     val db = remember { AppDatabase.getDatabase(context) }
     val birdDao = db.birdDao()
 
-    var selectedTab by remember { mutableIntStateOf(0) }
-    var selectedBird by remember { mutableStateOf<LocalizedBird?>(null) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedBirdId by rememberSaveable { mutableStateOf<Int?>(null) }
     var allBirds by remember { mutableStateOf<List<LocalizedBird>>(emptyList()) }
     var currentNotes by remember { mutableStateOf<List<NoteEntity>>(emptyList()) }
 
@@ -67,6 +60,26 @@ fun BirdCatalogScreen() {
     val errorNoRecordings = stringResource(R.string.error_no_recordings)
     val errorNetworkTemplate = stringResource(R.string.error_network, "%s")
 
+    val displayedBirds = if (selectedTab == 0) allBirds else allBirds.filter { it.isFavorite }
+    val selectedBird: LocalizedBird? = selectedBirdId?.let { id -> allBirds.firstOrNull { it.id == id } }
+
+    val onShakeAction by rememberUpdatedState {
+        if (displayedBirds.isNotEmpty()) {
+            val currentIndex = displayedBirds.indexOfFirst { it.id == selectedBirdId }
+            val nextIndex = if (currentIndex in 0 until displayedBirds.size - 1) currentIndex + 1 else 0
+            selectedBirdId = displayedBirds[nextIndex].id
+        }
+    }
+
+    val shakeDetector = remember {
+        ShakeDetector(context) { onShakeAction() }
+    }
+
+    DisposableEffect(Unit) {
+        shakeDetector.start()
+        onDispose { shakeDetector.stop() }
+    }
+
     LaunchedEffect(Unit) {
         if (birdDao.getBirdCount() == 0) {
             birdDao.insertBirds(BirdDataInitializer.baseBirds)
@@ -80,16 +93,16 @@ fun BirdCatalogScreen() {
         }
     }
 
-    LaunchedEffect(selectedBird) {
-        selectedBird?.let { bird ->
-            birdDao.getNotesForBird(bird.id).collect { notes -> currentNotes = notes }
+    LaunchedEffect(selectedBirdId) {
+        selectedBirdId?.let { id ->
+            birdDao.getNotesForBird(id).collect { notes -> currentNotes = notes }
+        } ?: run {
+            currentNotes = emptyList()
         }
         audioUrl = null
         audioError = null
         isLoadingAudio = false
     }
-
-    val displayedBirds = if (selectedTab == 0) allBirds else allBirds.filter { it.isFavorite }
 
     Scaffold(
         topBar = {
@@ -124,7 +137,7 @@ fun BirdCatalogScreen() {
 
                 val onAddNote: (String) -> Unit = { text ->
                     scope.launch {
-                        selectedBird?.let { selected -> birdDao.insertNote(NoteEntity(birdId = selected.id, text = text)) }
+                        selectedBirdId?.let { id -> birdDao.insertNote(NoteEntity(birdId = id, text = text)) }
                     }
                 }
                 val onUpdateNote: (NoteEntity) -> Unit = { note -> scope.launch { birdDao.updateNote(note) } }
@@ -159,7 +172,7 @@ fun BirdCatalogScreen() {
                     Row(modifier = Modifier.fillMaxSize()) {
                         BirdListFragment(
                             birds = displayedBirds,
-                            onBirdSelected = { selectedBird = it },
+                            onBirdSelected = { selectedBirdId = it.id },
                             onFavoriteToggle = onFavoriteToggle,
                             modifier = Modifier.weight(1f)
                         )
@@ -175,12 +188,12 @@ fun BirdCatalogScreen() {
                     if (selectedBird == null) {
                         BirdListFragment(
                             birds = displayedBirds,
-                            onBirdSelected = { selectedBird = it },
+                            onBirdSelected = { selectedBirdId = it.id },
                             onFavoriteToggle = onFavoriteToggle
                         )
                     } else {
                         Column {
-                            TextButton(onClick = { selectedBird = null }, modifier = Modifier.padding(8.dp)) {
+                            TextButton(onClick = { selectedBirdId = null }, modifier = Modifier.padding(8.dp)) {
                                 Text(backToListText)
                             }
                             BirdDetailFragment(

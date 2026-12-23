@@ -59,4 +59,6 @@
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Темная</string>
     <string name="theme_system">Системная</string>
+
+    <string name="shake_hint">Встряхните телефон, чтобы перейти к следующей птице</string>
 </resources>
